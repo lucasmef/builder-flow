@@ -1,0 +1,31 @@
+{
+  "name": "builder-flow",
+  "version": "0.1.0",
+  "description": "Reusable BuilderFlow skill and repository templates for lightweight AI-assisted development workflows.",
+  "type": "module",
+  "bin": {
+    "builder-flow": "./src/cli.js"
+  },
+  "files": [
+    "src",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node --check src/cli.js",
+    "install:local": "node src/cli.js install"
+  },
+  "keywords": [
+    "codex",
+    "ai-agents",
+    "workflow",
+    "skills",
+    "adr",
+    "specs"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}
