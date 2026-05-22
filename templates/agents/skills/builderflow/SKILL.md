@@ -222,6 +222,12 @@ Results:
 
 - ...
 
+Frontend evidence:
+
+- Required when the task changes user-facing frontend behavior or layout.
+- Store screenshots in `specs/artifacts/YYYY-MM-DD-short-slug/`.
+- Reference each screenshot path and the validated screen or flow.
+
 ## Risks
 
 - Risk: ...
@@ -386,6 +392,26 @@ Always update the living spec with:
 - result
 - errors
 - skipped validations and reason
+- frontend manual test evidence when the task changes user-facing frontend behavior or layout
+
+### Frontend-impact validation
+
+When a task changes user-facing frontend behavior, layout, navigation, styling, forms, interactive states, or any visible screen:
+
+1. Run the local web app temporarily after implementation.
+2. Before starting, check whether the intended port is already in use.
+3. Reuse an existing suitable local server when available, or start a temporary server on an available port.
+4. Record the server command, port, PID/process, and shutdown result in the living spec.
+5. Manually exercise the affected screens or flows in the browser.
+6. Capture screenshots of every changed screen or materially affected state.
+7. Save screenshots under `specs/artifacts/YYYY-MM-DD-short-slug/`.
+8. Name screenshots with ordered, descriptive names such as `01-inbox-empty-state.png` or `02-editor-saving-state.png`.
+9. Reference the screenshot paths in the living spec under Validation.
+10. Stop every server, watcher, and child process started by the agent before the final response.
+
+Do not mark a frontend-impacting task as done until the local server run, manual browser check, screenshots, spec update, and server shutdown are complete.
+
+If the server cannot be started, the browser cannot be tested, or screenshots cannot be captured, mark the spec as `blocked` or `review`, explain the reason, and do not claim the frontend validation passed.
 
 ---
 
@@ -434,6 +460,8 @@ Status: ...
 ## Validation
 
 - `command` - passed | failed | skipped
+- frontend manual check - passed | failed | skipped
+- screenshots - `specs/artifacts/YYYY-MM-DD-short-slug/...`
 
 ## Risks
 

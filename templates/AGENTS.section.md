@@ -17,6 +17,7 @@ Default workflow:
 5. Prefer small, reversible, verifiable changes.
 6. Register ADRs only for architectural or hard-to-reverse decisions.
 7. Update the living spec before ending the task.
+8. For frontend-impacting work, complete local browser validation and save screenshots in `specs/artifacts/<spec-slug>/` before marking the task done.
 
 Important files:
 
@@ -24,5 +25,6 @@ Important files:
 - `docs/ADR.md` - durable architectural decisions
 - `.agents/skills/builderflow/SKILL.md` - BuilderFlow skill
 - `specs/` - one living spec per task or feature
+- `specs/artifacts/` - screenshots and visual validation evidence grouped by spec slug
 
 Do not create separate PRD, TASKS, STATUS, HANDOFF, or NOTES files unless the user explicitly asks.

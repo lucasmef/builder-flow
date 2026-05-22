@@ -137,6 +137,13 @@ function install(target, force) {
     changed
   );
 
+  writeIfMissingOrForced(
+    join(targetDir, "specs", "artifacts", ".gitkeep"),
+    readTemplate(join("specs", "artifacts", ".gitkeep")),
+    force,
+    changed
+  );
+
   console.log(`BuilderFlow installed in ${targetDir}`);
 
   if (changed.written.length > 0) {
