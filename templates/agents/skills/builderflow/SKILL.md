@@ -1,6 +1,6 @@
 ---
 name: builderflow
-description: Use BuilderFlow for lightweight context-driven AI-assisted development workflows. Trigger when the user says BuilderFlow or asks to implement, fix, refactor, investigate, research, or change architecture while preserving context, minimizing questions, and maintaining a single living spec per feature.
+description: Use BuilderFlow for lightweight context-driven AI-assisted development workflows. Use for business-rule audits, usability audits and complete verification. Trigger when the user says BuilderFlow or asks to implement, fix, refactor, investigate, research, or change architecture while preserving context, minimizing questions, and maintaining a single living spec per feature.
 ---
 
 # BuilderFlow
@@ -13,7 +13,7 @@ The goal is to preserve context, reduce cognitive load, avoid unnecessary questi
 
 1. Work one feature or task at a time.
 2. Read context before asking questions.
-3. Ask only what cannot be inferred from docs or code.
+3. Recover prior product decisions and verify technical facts before asking questions.
 4. Prefer small, reversible, verifiable changes.
 5. Maintain one living spec per feature.
 6. Register ADRs only for decisions that are architectural, expensive, risky, or hard to reverse.
@@ -77,15 +77,7 @@ BuilderFlow contains an internal Grill Gate.
 
 The agent does not ask questions by default.
 
-Before asking, infer from:
-
-1. Documentation
-2. ADRs
-3. Existing code
-4. Similar features
-5. Naming conventions
-6. Existing UI, API, data, and test patterns
-7. Project-specific domain skills or rules
+For audits and product choices, follow the [audit and decision guide](../../../docs/builderflow/decisoes.md). Search specs, ADRs, decision histories and accessible chats for an explicit decision covering the scenario. Use code and tests to establish current behavior. Record unresolved choices and their sources in the flow’s decision history.
 
 Ask questions only when at least one condition is true:
 
@@ -99,10 +91,9 @@ Ask questions only when at least one condition is true:
 
 If questions are needed:
 
-- Ask at most 5 questions.
-- Use numbered questions.
-- Make each question short and decision-oriented.
-- Do not ask questions already answered by code or docs.
+- Count independent unresolved decisions after deduplicating and recovering prior answers.
+- For one to five, send numbered questions together in chat with lettered options identifying current behavior and the recommendation. Accept yes/no for a single binary proposal or compact replies such as 1a, 2b.
+- For six or more, use the [decision panel template](../../../docs/builderflow/painel-decisoes.html) with the actual questions. Preserve literal answers, corrections, dates and sources in the history linked from the spec.
 - Do not implement architectural changes before confirmation.
 
 If questions are not needed:
@@ -472,19 +463,7 @@ Status: ...
 ...
 ```
 
-If blocked by questions, respond with:
-
-```md
-## BuilderFlow needs input
-
-I reviewed the docs and code. These decisions are not inferable:
-
-1. ...
-2. ...
-
-Spec created or updated:
-`specs/YYYY-MM-DD-short-slug.md`
-```
+When waiting for decisions, present the numbered chat round or the populated panel according to the Grill Gate and link the living spec.
 
 ---
 
@@ -495,7 +474,7 @@ Do not:
 - create multiple process skills for the same workflow
 - create separate PRD, TASKS, STATUS, HANDOFF, or NOTES files by default
 - ask questions before reading docs and code
-- ask more than 5 questions in Grill Gate
+- split a larger decision round into chat batches to avoid the panel
 - implement architectural changes without confirmation
 - overwrite existing docs without preserving content
 - mix unrelated features in one spec

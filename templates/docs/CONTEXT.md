@@ -20,6 +20,8 @@ Suggested default:
 - user reviews later
 - deploy only after validation
 
+For audits and product decisions, consult the [BuilderFlow decision workflow](builderflow/decisoes.md).
+
 ## Agent workflow roles
 
 - `builderflow` is the primary process skill. It governs task classification, Grill Gate, living specs in `specs/`, ADR handling, validation reporting, and final summaries.

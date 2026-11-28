@@ -123,6 +123,11 @@ function install(target, force) {
     changed
   );
 
+  for (const file of ["decisoes.md", "painel-decisoes.html"]) {
+    const relativePath = join("docs", "builderflow", file);
+    writeIfMissingOrForced(join(targetDir, relativePath), readTemplate(relativePath), force, changed);
+  }
+
   writeIfMissingOrForced(
     join(targetDir, "docs", "ADR.md"),
     readTemplate(join("docs", "ADR.md")),

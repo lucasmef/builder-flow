@@ -8,6 +8,8 @@ BuilderFlow is the primary process for planning and executing tasks. It owns tas
 
 Project-specific skills, if present, are companion skills for domain-specific rules only. Use them when a task touches product data, sensitive modules, architecture, security, integrations, or repository-specific conventions.
 
+For business-rule audits, usability audits, complete verification and product decisions, follow the [decision workflow](docs/builderflow/decisoes.md). Recover prior answers with their sources. Use numbered chat questions for one to five remaining decisions and the decision panel for six or more.
+
 Default workflow:
 
 1. Read repository context before acting.

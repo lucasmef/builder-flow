@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decisões de regras · Marketing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --burgundy:#7A1E33;--tinta:#1D1A26;--texto-2:#4C4248;--suave:#5C5560;
+  --creme:#F4EEE6;--papel:#FBF8F4;--branco:#FFFFFF;--linha:#E2D9D2;--borda:#CFC4BC;
+  --ok:#2E6A4C;--ok-bg:#E4EFE8;--erro-bg:#F6E3DC;
+  --ui:'Jost','Avenir Next','Segoe UI',system-ui,sans-serif;
+  --fs:22px;
+  --ui-fs:clamp(13px,.45vw + 8px,18px);
+  --larg:1040px;
+  --margem:max(16px, calc((100vw - var(--larg)) / 2));
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:var(--fs)/1.4 var(--ui)}
+button,textarea{font:inherit;color:inherit}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+h1:focus,h1:focus-visible{outline:none}
+
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto 1fr}
+#tela{overflow:hidden;padding:calc(var(--fs)*2) var(--margem) calc(var(--fs)*1.2);display:flex;flex-direction:column;gap:calc(var(--fs)*1.1)}
+
+/* topo: uma linha */
+.topo{display:flex;align-items:center;gap:6px 14px;padding:.45em var(--margem);font-size:max(13px, calc(var(--fs)*.62));border-bottom:1px solid var(--linha);position:relative;min-height:2.4em;flex-wrap:wrap}
+.topo .fluxo{font-weight:600;color:var(--burgundy)}
+.topo .id{color:var(--suave)}
+.selo{display:inline-flex;align-items:center;gap:4px;font-weight:500;padding:0 .6em;border-radius:999px;border:1.5px solid var(--borda);background:var(--branco);line-height:1.6}
+.selo.ap{border-color:var(--ok);color:var(--ok);background:var(--ok-bg)}
+.selo.rp{border-color:var(--burgundy);color:var(--burgundy);background:var(--erro-bg)}
+.selo.hist{color:var(--suave);border-style:dashed}
+.topo .dir{margin-left:auto;display:flex;align-items:center;gap:4px}
+.topo .pos{font-weight:600;padding:0 .3em;white-space:nowrap}
+.ico{background:none;border:1.5px solid transparent;border-radius:6px;padding:0 .45em;line-height:1.6;cursor:pointer;color:var(--texto-2);font-weight:600}
+.ico:hover{border-color:var(--borda)}
+.ico:disabled{opacity:.35;cursor:default;border-color:transparent}
+.ico.ajuda{display:inline-flex;align-items:center;gap:.4em;margin-left:4px}
+.ico.ajuda kbd{font-size:.8em;padding:1px 5px}
+.barra{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--linha);display:flex}
+.barra i{display:block;height:100%}
+.b-ap{background:var(--ok)}
+.b-rp{background:var(--burgundy);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 3px,transparent 3px 6px)}
+
+/* decisão */
+h1{font-size:calc(var(--fs)*1.4);line-height:1.25;font-weight:500;margin:0;text-wrap:pretty}
+.cenario{margin:calc(var(--fs)*-.4) 0 0;font-size:calc(var(--fs)*.88);line-height:1.55;color:var(--texto-2)}
+.cenario .desc{font-weight:600;color:var(--tinta);white-space:nowrap}
+.agrupadas{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:calc(var(--fs)*.82);color:var(--texto-2)}
+.agrupadas li::before{content:"• ";color:var(--suave)}
+.opcoes{display:grid;gap:calc(var(--fs)*.6);grid-template-columns:1fr}
+.op{display:grid;grid-template-columns:auto 1fr;gap:0 .6em;align-items:start;text-align:left;width:100%;background:var(--branco);border:1.5px solid var(--borda);border-radius:10px;padding:.7em 1em;cursor:pointer;font-size:var(--fs);line-height:1.45}
+.op:hover{border-color:var(--tinta)}
+.op .n{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:6px;border:1.5px solid var(--tinta);font-weight:600;font-size:.82em;background:var(--papel);margin-top:.08em}
+.op .tags{display:inline;margin-left:.35em}
+.op .tags > *{margin-right:.35em}
+.op .tags .tag{vertical-align:.12em}
+.tag{font-size:calc(var(--fs)*.6);font-weight:600;padding:0 .5em;border-radius:4px;line-height:1.55;white-space:nowrap}
+.tag.hoje{border:1.5px dashed var(--suave);color:var(--texto-2)}
+.tag.rec{background:var(--burgundy);color:#fff;border:1.5px solid var(--burgundy)}
+.tag.escolhida{background:var(--ok);color:#fff;border:1.5px solid var(--ok)}
+.tag.sug{background:var(--tinta);color:#fff;border:1.5px solid var(--tinta)}
+.nota{font-size:calc(var(--fs)*.72);color:var(--texto-2)}
+.op .rot-b{font-weight:600}
+.op.marcada{border:3px solid var(--ok);padding:calc(.7em - 1.5px) calc(1em - 1.5px);background:var(--ok-bg)}
+.op.reprovar.marcada{border-color:var(--burgundy);background:var(--erro-bg)}
+.op.reprovar.marcada .tag.escolhida{background:var(--burgundy);border-color:var(--burgundy)}
+.op.sugerida{outline:3px dashed var(--tinta);outline-offset:3px}
+.op[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+.op[aria-disabled="true"]:hover{border-color:var(--borda)}
+.obs{display:flex;align-items:flex-start;gap:.6em}
+.obs label{font-size:calc(var(--fs)*.62);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-2);padding-top:.7em;white-space:nowrap}
+.obs textarea{flex:1;min-width:0;height:calc(var(--fs)*3);resize:none;border:1.5px solid var(--borda);border-radius:10px;padding:.35em .6em;background:var(--branco);font-size:calc(var(--fs)*.85);line-height:1.35}
+.obs textarea:focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+
+/* aviso flutuante: ação sugerida por tecla e registro */
+.toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--tinta);color:#fff;border-radius:8px;padding:.35em .9em;font-size:var(--ui-fs);box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:5}
+.toast[hidden]{display:none}
+.toast b{font-weight:600}
+kbd{font:600 .85em/1 var(--ui);border:1px solid var(--borda);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:var(--branco);color:var(--tinta)}
+
+/* resumo */
+.colunas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--fs)*.9);align-items:start;min-height:0}
+.grupo h2{font-size:calc(var(--fs)*.9);font-weight:600;margin:0 0 .4em}
+.lista{list-style:none;margin:0;padding:0;display:grid;gap:.35em}
+.lista li button{display:grid;gap:1px;width:100%;text-align:left;background:var(--branco);border:1px solid var(--linha);border-radius:8px;padding:.35em .6em;cursor:pointer;font-size:calc(var(--fs)*.72);line-height:1.3}
+.lista li button:hover{border-color:var(--tinta)}
+.lista .meta{font-size:.85em;color:var(--suave)}
+.lista .r{color:var(--texto-2)}
+.lista q{font-style:normal}
+.vazio{color:var(--suave);font-size:calc(var(--fs)*.75);margin:0}
+
+/* ajuda */
+.dlg-wrap{border:0;border-radius:16px;padding:0;width:min(1120px, calc(100% - 32px));max-height:calc(100dvh - 32px);box-shadow:0 24px 70px rgba(0,0,0,.28);color:var(--tinta);background:var(--papel)}
+.dlg-wrap::backdrop{background:rgba(29,26,38,.5)}
+.dlg{padding:30px 34px 28px;font-size:21px;line-height:1.5}
+.dlg-cab{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px}
+.dlg-cab h2{margin:0;font-size:28px;font-weight:600}
+.dlg-cab .fechar{background:var(--tinta);color:#fff;border:0;border-radius:8px;padding:8px 18px;font-size:17px;font-weight:600;cursor:pointer;white-space:nowrap}
+.dlg-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}
+.dlg-sec{background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:18px 22px}
+.dlg-sec h3{margin:0 0 10px;font-size:23px;font-weight:600}
+.dlg-sec .q{margin:-4px 0 14px;color:var(--suave);font-size:18px}
+.dlg-sec h4{margin:16px 0 4px;font-size:17px;font-weight:600;color:var(--burgundy)}
+.dlg-sec h4:first-of-type{margin-top:0}
+.dlg-sec ul{margin:0;padding-left:1.1em}
+.dlg-sec li{margin-bottom:4px}
+.atalhos{display:grid;grid-template-columns:auto 1fr;gap:12px 18px;align-items:center;margin:0}
+.atalhos dt{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.atalhos dd{margin:0}
+.atalhos .sep{grid-column:1/-1;margin:10px 0 0;font-size:17px;font-weight:600;color:var(--burgundy)}
+.dlg kbd{font:600 18px/1 var(--ui);min-width:1.9em;text-align:center;padding:5px 8px;border:1.5px solid var(--borda);border-bottom-width:3px;border-radius:6px;background:var(--papel);color:var(--tinta)}
+.dlg .ou{color:var(--suave);font-size:17px}
+@media (max-width:860px){ .dlg-cols{grid-template-columns:1fr} .dlg{padding:20px 18px;font-size:18px} }
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:759px){
+  :root{--fs:18px}
+  .app{height:auto;min-height:100dvh}
+  #tela{overflow:visible;padding:12px 16px 70px}
+  .colunas{grid-template-columns:1fr}
+  .obs{flex-direction:column;gap:4px}
+  .obs label{padding-top:0}
+  .obs textarea{width:100%;flex:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topo">
+    <span class="fluxo" id="t-fluxo"></span>
+    <span class="id" id="t-id"></span>
+    <span id="estado" style="display:contents"></span>
+    <span class="dir">
+      <button type="button" class="ico" id="ant" aria-label="Decisão anterior" title="Anterior (←)">‹</button>
+      <span class="pos" id="posicao"></span>
+      <button type="button" class="ico" id="prox" aria-label="Próxima decisão" title="Próxima (→)">›</button>
+      <button type="button" class="ico" id="resumo">Resumo</button>
+      <button type="button" class="ico ajuda" id="ajuda" aria-keyshortcuts="?">Ajuda <kbd aria-hidden="true">?</kbd></button>
+    </span>
+    <div class="barra" id="barra" aria-hidden="true"></div>
+  </header>
+  <main id="tela"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<dialog id="info" class="dlg-wrap" aria-labelledby="info-t">
+  <div class="dlg">
+    <div class="dlg-cab"><h2 id="info-t">Ajuda</h2><button class="fechar" id="info-fechar" type="button">Fechar</button></div>
+    <div class="dlg-cols">
+      <section class="dlg-sec" aria-labelledby="sec-dec">
+        <h3 id="sec-dec">Esta decisão</h3>
+        <p class="q" id="info-q"></p>
+        <div id="info-corpo"></div>
+      </section>
+      <section class="dlg-sec" aria-labelledby="sec-tec">
+        <h3 id="sec-tec">Atalhos</h3>
+        <dl class="atalhos">
+          <dt><kbd>1</kbd><span class="ou">a</span><kbd>6</kbd></dt><dd>Aprovar a alternativa</dd>
+          <dt><kbd>S</kbd><span class="ou">ou</span><kbd>Y</kbd></dt><dd>Aprovar a recomendada</dd>
+          <dt><kbd>X</kbd><span class="ou">ou</span><kbd>N</kbd></dt><dd>Reprovar</dd>
+          <dt><kbd>Enter</kbd></dt><dd>Confirmar a tecla</dd>
+          <dt><kbd>Esc</kbd></dt><dd>Cancelar</dd>
+          <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Anterior e próxima, sem responder</dd>
+          <dt><kbd>?</kbd></dt><dd>Ajuda</dd>
+          <dd class="sep">Na observação</dd>
+          <dt><span>Escrever</span></dt><dd>Reprova; apagar tudo desfaz</dd>
+          <dt><kbd>Enter</kbd></dt><dd>Próxima decisão</dd>
+          <dt><kbd>Shift</kbd><kbd>Enter</kbd></dt><dd>Nova linha</dd>
+        </dl>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const FLUXOS = ['Contatos','Listas','Formulários','Páginas','Campanhas','Automações'];
+
+const D = [
+{
+  id:'CON-01', fluxo:'Contatos', tipo:'multi',
+  q:'A mesma pessoa se cadastra de novo com outro e-mail e o mesmo WhatsApp. O que acontece com o contato?',
+  cenario:'Ana se cadastrou em março com ana.s@exemplo.com. Em novembro preencheu a página do vídeo 205 com ana.silva@exemplo.com e o mesmo WhatsApp.',
+  rec:2, motivo:'Uma pessoa, um contato; o e-mail principal não muda.',
+  opcoes:[
+    {t:'Criar um segundo contato.', hoje:true},
+    {t:'Juntar e trocar o e-mail principal.'},
+    {t:'Juntar e guardar o novo e-mail como secundário.'},
+    {t:'Juntar só após conferência manual.'}
+  ],
+  info:{
+    exemplos:['Ana: ana.s@exemplo.com (março) + ana.silva@exemplo.com (novembro), mesmo WhatsApp (11) 90000-0001.','Bia digitou o e-mail com erro no primeiro cadastro e corrigiu no segundo.'],
+    fontes:['Cadastros de setembro a novembro: 38 casos com o mesmo WhatsApp e e-mails diferentes (amostra fictícia).','Regra vigente: descadastro global por pessoa.'],
+    excecoes:['WhatsApp compartilhado por duas pessoas da mesma casa.','Número que mudou de dono depois de anos sem uso.']
+  }
+},
+{
+  id:'CON-02', fluxo:'Contatos', tipo:'bin',
+  q:'Na importação de contatos, linhas com e-mail inválido interrompem a importação inteira?',
+  cenario:'Uma planilha de 1.200 contatos tem 7 linhas com e-mail sem “@” ou com domínio inexistente.',
+  hoje:'Uma linha inválida interrompe tudo.',
+  regra:'Importar as linhas válidas e listar as inválidas em um relatório.',
+  motivo:'Não refaz a importação por poucas linhas.',
+  info:{
+    exemplos:['“maria@”, “joao@exemplo”, “carla@@exemplo.com”.'],
+    fontes:['Importação de 14/11 (fictícia): 1.200 linhas, 7 inválidas, nenhuma importada.'],
+    excecoes:['Linha com descadastro registrado continua descadastrada mesmo se a planilha disser o contrário.']
+  }
+},
+{
+  id:'LIS-01', fluxo:'Listas', tipo:'bin',
+  q:'Lista arquivada continua recebendo inscrições pelas páginas que apontam para ela?',
+  cenario:'A lista “Black Friday 2025” foi arquivada. A página antiga da promoção ainda está publicada e aponta para ela.',
+  hoje:'A página aceita e inscreve numa lista oculta.',
+  regra:'Lista arquivada não recebe inscrições; suas páginas param até trocar a lista.',
+  motivo:'Evita inscrições que ninguém vê.',
+  info:{
+    exemplos:['Página /bf25 aponta para “Black Friday 2025”, arquivada em 02/01.'],
+    fontes:['Listas › Arquivadas (fictício): 3 listas, 2 páginas publicadas apontando para elas.'],
+    excecoes:['Lista desarquivada volta a aceitar inscrições sem outra ação.']
+  }
+},
+{
+  id:'LIS-02', fluxo:'Listas', tipo:'multi',
+  q:'A pessoa preenche duas páginas que inscrevem na mesma lista. Qual origem fica registrada?',
+  cenario:'Carla entrou em Interessadas pela página do vídeo 198 em outubro e pela página da Curadoria em novembro.',
+  rec:2, motivo:'Histórico completo; a origem continua a primeira.',
+  opcoes:[
+    {t:'Só a primeira página.', hoje:true},
+    {t:'Só a última página.'},
+    {t:'As duas, em ordem, no histórico.'}
+  ],
+  info:{
+    exemplos:['Carla: vídeo 198 (12/10) → Curadoria (21/11).'],
+    fontes:['Regra vigente: data e origem do cadastro ficam registradas como comprovação.'],
+    excecoes:['Reenvio da mesma página no mesmo dia não cria nova linha no histórico.']
+  }
+},
+{
+  id:'FOR-01', fluxo:'Formulários', tipo:'multi',
+  q:'A pessoa envia o mesmo formulário duas vezes em poucos minutos. Quantas inscrições contam nas métricas da página?',
+  cenario:'Na página do vídeo 201, Paula clicou duas vezes em “Enviar” porque a internet estava lenta.',
+  hoje:null, hojeNota:'Não foi conferido no painel nem no código.',
+  rec:0, motivo:'A conversão não cresce com clique repetido.',
+  opcoes:[
+    {t:'Uma por pessoa por página.'},
+    {t:'Cada envio.'},
+    {t:'Uma por pessoa por página por dia.'}
+  ],
+  info:{
+    exemplos:['Paula: dois envios às 14:02 e 14:03 na mesma página.'],
+    fontes:['Métricas › Páginas usa cadastros ÷ visitas como conversão.'],
+    excecoes:['Envio com e-mail diferente conta como outra pessoa.']
+  }
+},
+{
+  id:'FOR-02', fluxo:'Formulários', tipo:'bin',
+  q:'O campo WhatsApp aceita números de outros países?',
+  cenario:'Leitoras em Portugal e nos Estados Unidos tentam se cadastrar e o formulário recusa o número.',
+  hoje:'Só números do Brasil.',
+  regra:'Aceitar números de outros países, com o código do país.',
+  motivo:'Hoje essas pessoas desistem do cadastro.',
+  info:{
+    exemplos:['+351 912 345 678 (Portugal).','+1 305 555 0100 (Estados Unidos).'],
+    fontes:['Erros do formulário em novembro (fictício): 64 recusas por número estrangeiro.'],
+    excecoes:['Envios por WhatsApp para fora do Brasil seguem a cobrança do provedor.']
+  }
+},
+{
+  id:'PAG-01', fluxo:'Páginas', tipo:'multi',
+  q:'Uma página de vídeo foi despublicada. O que aparece para quem abre o link?',
+  cenario:'A página do vídeo 187 saiu do ar, mas o link continua na descrição do vídeo no YouTube.',
+  rec:0, motivo:'Quem vem do vídeo antigo ainda chega à Curadoria.',
+  opcoes:[
+    {t:'“Conteúdo indisponível” com o botão da Curadoria.'},
+    {t:'Erro “Página não encontrada”.', hoje:true}
+  ],
+  info:{
+    exemplos:['/187 despublicada em 10/11; 230 visitas no mês seguinte (fictício).'],
+    fontes:['Modelo de página de vídeo aprovado (vídeo 191).'],
+    excecoes:['Página despublicada por pedido jurídico mostra só “Conteúdo indisponível”, sem botão.']
+  }
+},
+{
+  id:'CAM-01', fluxo:'Campanhas', tipo:'multi',
+  q:'Qual horário vale para campanhas agendadas?',
+  agrupadas:['Contatos que moram em outro fuso horário.','Horário agendado que cai durante uma pausa de envios.','Reenvio para quem não abriu a campanha.'],
+  cenario:'“Revista de dezembro” agendada para 9h. Há contatos em Lisboa e em Manaus, pausa de envios das 8h às 10h e reenvio dois dias depois às 9h.',
+  rec:0, motivo:'Uma referência só, visível no painel.',
+  opcoes:[
+    {t:'Sempre o horário de Brasília.', hoje:true},
+    {t:'Horário local do contato, se conhecido.'},
+    {t:'Escolher em cada agendamento.'}
+  ],
+  info:{
+    exemplos:['9h em Brasília = 12h em Lisboa = 8h em Manaus.'],
+    fontes:['Campanhas › Agendadas (fictício): 4 campanhas por semana.'],
+    excecoes:['Campanha enviada manualmente sai na hora do clique.']
+  }
+},
+{
+  id:'CAM-02', fluxo:'Campanhas', tipo:'multi',
+  q:'Campanha para Interessadas: quem comprou a Curadoria há poucos dias também recebe?',
+  cenario:'Rita assinou a Curadoria na segunda-feira. Na quarta sai a campanha “Últimos dias com bônus” para Interessadas.',
+  rec:5, motivo:'Nenhuma exclusão é aplicada sozinha.',
+  opcoes:[
+    {t:'Recebe normalmente.', hoje:true},
+    {t:'Fica de fora por 24 horas.'},
+    {t:'Fica de fora por 7 dias.'},
+    {t:'Fica de fora por 30 dias.'},
+    {t:'Fica de fora enquanto for assinante.'},
+    {t:'Escolher em cada campanha.'}
+  ],
+  info:{
+    exemplos:['Rita: compra em 24/11, campanha em 26/11.'],
+    fontes:['Regra vigente: “Excluir assinantes” é sempre uma escolha no painel.'],
+    excecoes:['Compra reembolsada volta a contar como Interessada.']
+  }
+},
+{
+  id:'CAM-03', fluxo:'Campanhas', tipo:'multi',
+  q:'Para quem pode ir o envio de teste de uma campanha?',
+  cenario:'Antes de enviar, alguém da equipe manda um teste para conferir o e-mail no celular.',
+  rec:1, motivo:'Teste não revisado não chega a cliente.',
+  opcoes:[
+    {t:'Qualquer e-mail.', hoje:true},
+    {t:'Só e-mails da equipe.'},
+    {t:'Só quem está conectado.'}
+  ],
+  info:{
+    exemplos:['Teste enviado para “raquel@exemplo.con” em vez de “.com” (fictício).'],
+    fontes:['Campanhas › Envio de teste.'],
+    excecoes:['Nenhuma.']
+  }
+},
+{
+  id:'AUT-01', fluxo:'Automações', tipo:'bin',
+  q:'A pessoa se descadastra no meio de uma automação. Ela sai da automação na hora?',
+  cenario:'Lia está no terceiro de cinco e-mails da sequência de boas-vindas e se descadastra.',
+  hoje:'Os e-mails param e retomam de onde pararam.',
+  regra:'O descadastro encerra as automações; ao voltar, recomeça do início.',
+  motivo:'Ninguém recebe continuação fora de contexto.',
+  info:{
+    exemplos:['Lia: descadastro em 05/09, novo cadastro em 20/11 pela página do vídeo 203.'],
+    fontes:['Regra vigente: descadastro global; quem preenche um formulário volta a Cadastrado.'],
+    excecoes:['E-mails de compra e de acesso não fazem parte das automações de marketing.']
+  }
+},
+{
+  id:'AUT-02', fluxo:'Automações', tipo:'multi',
+  q:'Um e-mail de automação falhou no envio. Quantas vezes o sistema tenta de novo?',
+  cenario:'O e-mail 2 da sequência não foi entregue porque a caixa da pessoa estava cheia.',
+  rec:2, motivo:'Cobre falhas passageiras sem repetir demais.',
+  opcoes:[
+    {t:'Nenhuma; registra a falha.', hoje:true},
+    {t:'Uma, após 1 hora.'},
+    {t:'Até três em 24 horas.'},
+    {t:'Por até 72 horas.'}
+  ],
+  info:{
+    exemplos:['Caixa cheia, servidor do destinatário fora do ar.'],
+    fontes:['Automações › Histórico de envios (fictício): 0,4% de falhas temporárias.'],
+    excecoes:['E-mail inexistente não é tentado de novo.']
+  }
+}
+];
+
+
+
+
+/* Respostas registradas antes desta sessão (fictícias), para revisão */
+const SEMENTE = {
+  'CON-02': {tipo:'aprovada', op:0, em:'27/11/2026 18:40'},
+  'FOR-01': {tipo:'reprovada', obs:'Antes de decidir, quero ver quantas inscrições repetidas aparecem nas páginas de vídeo de novembro.', em:'27/11/2026 18:44'}
+};
+
+/* ------------------------------------------------------------------
+   Estado (somente nesta página)
+------------------------------------------------------------------- */
+const S = { i:0, tela:'item', resp:{}, hist:{}, sessao:null, voltarResumo:false, pend:null, trocaEm:0 };
+Object.entries(SEMENTE).forEach(([k,v])=>{ S.resp[k]={...v}; });
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const agora = () => new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','');
+const cur = () => D[S.i];
+const obsEl = () => document.getElementById('obs');
+const bloqueia = () => !!obsEl() && obsEl().value.trim() !== '';
+
+/* Alternativas exibidas. Na proposta binária: 1 = regra proposta, 2 = Reprovo (com o comportamento atual). */
+function alternativas(d){
+  if(d.tipo==='multi') return d.opcoes.map((o,k)=>({t:o.t, hoje:!!o.hoje, rec:k===d.rec}));
+  return [{t:d.regra, rec:true, rotulo:'Aprovar'}, {t:'Reprovo.', reprovar:true, hojeTxt:d.hoje}];
+}
+const recIndex = d => d.tipo==='multi' ? d.rec : 0;
+function descResp(d, r){
+  if(!r) return '';
+  if(r.tipo==='aprovada') return d.tipo==='bin' ? 'Aprovada' : `Aprovada — ${r.op+1}`;
+  return r.obs ? 'Reprovada, com observação' : 'Reprovada';
+}
+const textoAprovado = (d, r) => d.tipo==='bin' ? d.regra : d.opcoes[r.op].t;
+
+/* ------------------------------------------------------------------
+   Topo
+------------------------------------------------------------------- */
+function contar(){
+  let ap=0, rp=0;
+  D.forEach(d=>{ const r=S.resp[d.id]; if(r?.tipo==='aprovada') ap++; else if(r?.tipo==='reprovada') rp++; });
+  return {ap, rp, pe:D.length-ap-rp};
+}
+function renderTopo(){
+  const c = contar(), total = D.length, item = S.tela==='item';
+  $('#t-fluxo').textContent = item ? cur().fluxo : 'Resumo';
+  $('#t-id').textContent = item ? cur().id : `${c.ap} aprovadas · ${c.rp} reprovadas · ${c.pe} pendentes`;
+  $('#posicao').textContent = item ? `${S.i+1} de ${total}` : `${total} decisões`;
+  $('#ant').disabled = item && S.i===0;
+  $('#prox').disabled = !item;
+  $('#resumo').hidden = !item;
+  $('#ajuda').hidden = !item;
+  $('#barra').innerHTML = `<i class="b-ap" style="width:${c.ap/total*100}%"></i><i class="b-rp" style="width:${c.rp/total*100}%"></i>`;
+  $('#barra').title = `${c.ap} aprovadas · ${c.rp} reprovadas · ${c.pe} pendentes`;
+  if(item){
+    const d = cur(), r = S.resp[d.id], selos = [];
+    if(!r) selos.push(`<span class="selo">○ Pendente</span>`);
+    else selos.push(`<span class="selo ${r.tipo==='aprovada'?'ap':'rp'}">${r.tipo==='aprovada'?'✓':'✕'} ${esc(descResp(d,r))}</span>`);
+    const hs = S.hist[d.id];
+    if(hs?.length) selos.push(`<span class="selo hist">Antes: ${esc(descResp(d,hs.at(-1)))}</span>`);
+    $('#estado').innerHTML = selos.join('');
+  } else $('#estado').innerHTML = '';
+}
+$('#ant').onclick = e=>{ if(cliqueIgnorado(e)) return; S.tela==='item' ? ir(S.i-1) : ir(S.i); };
+$('#prox').onclick = e=>{ if(cliqueIgnorado(e)) return; S.i===D.length-1 ? abrirResumo() : ir(S.i+1); };
+$('#resumo').onclick = e=>{ if(cliqueIgnorado(e)) return; abrirResumo(); };
+$('#ajuda').onclick = abrirInfo;
+
+/* ------------------------------------------------------------------
+   Tela da decisão
+------------------------------------------------------------------- */
+function renderItem(){
+  const d = cur(), alts = alternativas(d);
+  let h = `<h1 id="pergunta" tabindex="-1">${esc(d.q)}</h1>`;
+  if(d.agrupadas) h += `<ul class="agrupadas" aria-label="A mesma resposta vale para">${d.agrupadas.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`;
+  h += `<p class="cenario">${esc(d.cenario)}${d.hoje===null?` <span class="desc">Como é hoje: desconhecido.</span>`:''}</p>`;
+  h += `<div class="opcoes" role="group" aria-label="Alternativas">`;
+  alts.forEach((a,k)=>{
+    const tags = [];
+    if(a.hoje) tags.push(`<span class="tag hoje">Como é hoje</span>`);
+    if(a.rec) tags.push(`<span class="tag rec">Recomendado</span><span class="nota">${esc(d.motivo)}</span>`);
+    if(a.hojeTxt) tags.push(`<span class="tag hoje">Como é hoje</span><span class="nota">${esc(a.hojeTxt)}</span>`);
+    h += `<button type="button" class="op${a.reprovar?' reprovar':''}" data-op="${k}"><span class="n" aria-hidden="true">${k+1}</span>`
+       + `<span class="t"><span class="sr">Alternativa ${k+1}: </span>${a.rotulo ? `<span class="rot-b">${a.rotulo}:</span> ` : ''}${esc(a.t)}<span class="tags">${tags.join('')}</span></span></button>`;
+  });
+  h += `</div>`;
+  h += `<div class="obs"><label for="obs">Observação</label><textarea id="obs" rows="2" spellcheck="true"></textarea></div>`;
+  $('#tela').innerHTML = h;
+
+  const r = S.resp[d.id];
+  obsEl().value = r?.tipo==='reprovada' ? r.obs : '';
+  S.sessao = null;
+  ligarItem();
+  atualizar();
+}
+
+function atualizar(){
+  if(S.tela!=='item') return;
+  const d = cur(), r = S.resp[d.id], bl = bloqueia();
+  document.querySelectorAll('.op').forEach(b=>{
+    const k = +b.dataset.op, reprovar = b.classList.contains('reprovar');
+    const marc = reprovar ? r?.tipo==='reprovada' : (r?.tipo==='aprovada' && r.op===k);
+    b.classList.toggle('marcada', !!marc);
+    b.setAttribute('aria-pressed', marc?'true':'false');
+    b.setAttribute('aria-disabled', bl && !reprovar ? 'true':'false');
+    const tags = b.querySelector('.tags');
+    tags.querySelector('.escolhida')?.remove();
+    if(marc) tags.insertAdjacentHTML('afterbegin', `<span class="tag escolhida">${reprovar?'✕ Reprovada':'✓ Aprovada'}</span>`);
+    tags.querySelector('.sug')?.remove();
+    const p = S.pend?.acao;
+    const sug = p && ((p.tipo==='op' && p.op===k) || (p.tipo==='reprovar' && reprovar));
+    b.classList.toggle('sugerida', !!sug);
+    if(sug){ const m = tags.querySelector('.nota'); const html = `<span class="tag sug">Enter confirma</span>`; m ? m.insertAdjacentHTML('beforebegin', html) : tags.insertAdjacentHTML('beforeend', html); }
+  });
+  renderTopo();
+  renderToast();
+}
+
+function ligarItem(){
+  const d = cur();
+  document.querySelectorAll('.op').forEach(b=>b.addEventListener('click', e=>{
+    if(cliqueIgnorado(e)) return;
+    if(b.classList.contains('reprovar')) return reprovar();
+    if(b.getAttribute('aria-disabled')==='true'){ aviso('Apague a observação para aprovar.'); obsEl().focus(); return; }
+    aprovar(+b.dataset.op);
+  }));
+  const o = obsEl();
+  /* Observação: texto reprova na hora; apagar tudo desfaz */
+  o.addEventListener('input', ()=>{
+    if(!S.sessao) S.sessao = {base: S.resp[d.id] ? {...S.resp[d.id]} : null, guardou:false};
+    const ss = S.sessao, v = o.value;
+    if(v.trim()){
+      if(!ss.guardou && ss.base && !(ss.base.tipo==='reprovada' && ss.base.obs)){ (S.hist[d.id] ||= []).push(ss.base); ss.guardou = true; }
+      S.resp[d.id] = {tipo:'reprovada', obs:v.trim(), em:agora()};
+    } else {
+      if(ss.guardou){ S.hist[d.id].pop(); ss.guardou = false; }
+      if(ss.base && !(ss.base.tipo==='reprovada' && ss.base.obs)) S.resp[d.id] = {...ss.base};
+      else delete S.resp[d.id];
+    }
+    atualizar();
+  });
+  o.addEventListener('keydown', e=>{
+    if(e.key!=='Enter' || e.shiftKey || e.isComposing || e.keyCode===229) return;
+    e.preventDefault();
+    if(o.value.trim()) depois(`${d.id}: reprovada, com observação.`);
+  });
+}
+
+/* Clique duplo ou clique logo após a troca de tela não responde a próxima decisão */
+function cliqueIgnorado(e){
+  if(e && e.detail > 1) return true;
+  return performance.now() - S.trocaEm < 350;
+}
+
+/* ------------------------------------------------------------------
+   Tamanho do texto: o maior que cabe na janela, sem rolagem
+------------------------------------------------------------------- */
+function ajustar(){
+  const t = $('#tela'), raiz = document.documentElement;
+  if(window.innerWidth < 760){ raiz.style.removeProperty('--fs'); return; }
+  const cabe = () => t.scrollHeight <= t.clientHeight + 1 && t.scrollWidth <= t.clientWidth + 1;
+  let lo = 12, hi = 25;
+  raiz.style.setProperty('--fs', hi+'px');
+  if(cabe()) return;
+  while(hi - lo > 0.5){
+    const m = (lo + hi) / 2;
+    raiz.style.setProperty('--fs', m+'px');
+    if(cabe()) lo = m; else hi = m;
+  }
+  raiz.style.setProperty('--fs', Math.floor(lo*0.97*2)/2 + 'px');
+}
+let tAjuste; window.addEventListener('resize', ()=>{ clearTimeout(tAjuste); tAjuste = setTimeout(()=>{ S.tela==='item' ? renderItem() : null; ajustar(); }, 80); });
+document.fonts?.ready.then(ajustar);
+
+/* ------------------------------------------------------------------
+   Respostas
+------------------------------------------------------------------- */
+function registrar(d, nova){
+  const ant = S.resp[d.id];
+  if(ant) (S.hist[d.id] ||= []).push(ant);
+  S.resp[d.id] = {...nova, em: agora()};
+}
+function aprovar(op){
+  const d = cur();
+  if(bloqueia()) return;
+  registrar(d, {tipo:'aprovada', op});
+  depois(`${d.id}: ${d.tipo==='bin' ? 'regra aprovada' : `alternativa ${op+1} aprovada`}.`);
+}
+function reprovar(){
+  const d = cur(), t = obsEl().value.trim(), r = S.resp[d.id];
+  if(!(r?.tipo==='reprovada' && r.obs===t)) registrar(d, {tipo:'reprovada', obs:t});
+  depois(`${d.id}: reprovada${t?', com observação':''}.`);
+}
+function depois(msg){
+  S.pend = null;
+  if(S.voltarResumo){ abrirResumo(); aviso(msg); return; }
+  S.i < D.length-1 ? ir(S.i+1) : abrirResumo();
+  aviso(msg);
+}
+
+/* ------------------------------------------------------------------
+   Navegação
+------------------------------------------------------------------- */
+function ir(i){
+  if(i<0 || i>=D.length) return;
+  S.pend = null;
+  S.i=i; S.tela='item'; S.trocaEm=performance.now();
+  renderItem();
+  ajustar();
+  $('#pergunta').focus({preventScroll:true});
+  window.scrollTo({top:0});
+}
+
+function abrirResumo(){
+  S.pend = null;
+  S.tela='resumo'; S.voltarResumo=false; S.trocaEm=performance.now();
+  const item = (d,k)=>{
+    const r = S.resp[d.id];
+    let lr = '';
+    if(r?.tipo==='aprovada') lr = `<span class="r">✓ <q>${esc(textoAprovado(d,r))}</q></span>`;
+    else if(r?.tipo==='reprovada') lr = `<span class="r">✕ ${r.obs?`<q>${esc(r.obs)}</q>`:'Sem observação.'}</span>`;
+    const hs = S.hist[d.id]?.length ? `<span class="meta">Antes: ${esc(descResp(d,S.hist[d.id].at(-1)))}</span>` : '';
+    return `<li><button type="button" data-ir="${k}" aria-label="Revisar ${k+1}: ${esc(d.q)}"><span class="meta">${k+1} · ${esc(d.fluxo)} · ${esc(d.id)}${r?` · ${esc(r.em)}`:''}</span><span>${esc(d.q)}</span>${lr}${hs}</button></li>`;
+  };
+  const grupo = (titulo, simb, filtro) => {
+    const its = D.map((d,k)=>[d,k]).filter(([d])=>filtro(S.resp[d.id]));
+    return `<section class="grupo"><h2><span aria-hidden="true">${simb}</span> ${titulo} (${its.length})</h2>${its.length?`<ul class="lista">${its.map(([d,k])=>item(d,k)).join('')}</ul>`:`<p class="vazio">Nenhuma.</p>`}</section>`;
+  };
+  $('#tela').innerHTML = `<h1 id="pergunta" tabindex="-1" class="sr">Resumo</h1><div class="colunas">${grupo('Aprovadas','✓', r=>r?.tipo==='aprovada')}${grupo('Reprovadas','✕', r=>r?.tipo==='reprovada')}${grupo('Pendentes','○', r=>!r)}</div>`;
+  document.querySelectorAll('[data-ir]').forEach(b=>b.addEventListener('click', e=>{
+    if(cliqueIgnorado(e)) return;
+    S.voltarResumo = true; ir(+b.dataset.ir);
+  }));
+  renderTopo(); renderToast();
+  ajustar();
+  $('#pergunta').focus({preventScroll:true});
+}
+
+/* ------------------------------------------------------------------
+   Ajuda e mais informações
+------------------------------------------------------------------- */
+function abrirInfo(){
+  const d = cur(), inf = d.info;
+  limparPend();
+  $('#info-q').textContent = `${d.id} · ${d.fluxo}`;
+  const bloco = (t, arr) => `<h4>${t}</h4><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  $('#info-corpo').innerHTML = bloco('Exemplos', inf.exemplos) + bloco('Fontes', inf.fontes) + bloco('Exceções', inf.excecoes);
+  $('#info').showModal();
+  $('#info-fechar').focus();
+}
+$('#info-fechar').addEventListener('click', ()=>$('#info').close());
+$('#info').addEventListener('close', ()=>{ $('#ajuda').focus(); });
+$('#info').addEventListener('click', e=>{ if(e.target===$('#info')) $('#info').close(); });
+
+/* ------------------------------------------------------------------
+   Aviso flutuante
+------------------------------------------------------------------- */
+let tAviso, textoAviso = '';
+function aviso(m){ textoAviso = m; clearTimeout(tAviso); renderToast(); tAviso = setTimeout(()=>{ textoAviso=''; renderToast(); }, 2600); }
+function renderToast(){
+  const el = $('#toast');
+  if(S.pend){
+    const a = S.pend.acao, k = esc(S.pend.k.toUpperCase()), d = cur();
+    let t;
+    if(a.tipo==='op') t = d.tipo==='bin' ? 'Aprovar a regra' : (a.rec ? `Aprovar a recomendada (${a.op+1})` : `Aprovar a alternativa ${a.op+1}`);
+    else t = 'Reprovo';
+    el.innerHTML = `<kbd>${k}</kbd> ${t} · <b>Enter confirma</b> · Esc cancela`;
+    el.hidden = false; return;
+  }
+  if(textoAviso){ el.textContent = textoAviso; el.hidden = false; return; }
+  el.hidden = true; el.innerHTML = '';
+}
+
+/* ------------------------------------------------------------------
+   Teclado fora da observação
+   Tecla isolada -> mostra a ação; Enter confirma.
+   Outro caractere imprimível -> a sequência inteira vai para a observação.
+------------------------------------------------------------------- */
+const MODIF = new Set(['Shift','Alt','AltGraph','Meta','Control','CapsLock','Fn','OS']);
+const editavel = el => el && (el.isContentEditable || el.tagName==='TEXTAREA' || el.tagName==='SELECT' || (el.tagName==='INPUT' && !['button','checkbox','radio','submit','reset'].includes(el.type)));
+const imprimivel = k => [...k].length===1;
+
+function atalho(k){
+  const d = cur(), l = k.toLowerCase(), n = alternativas(d).length;
+  if(l==='x' || l==='n' || (d.tipo==='bin' && k==='2')) return {tipo:'reprovar'};
+  if(bloqueia()) return null;                           // com observação, só reprovar
+  if(/^[1-6]$/.test(k) && +k <= n) return {tipo:'op', op:+k-1};
+  if(l==='s' || l==='y') return {tipo:'op', op:recIndex(d), rec:true};
+  return null;
+}
+function setPend(k, acao){ S.pend = {k, acao}; atualizar(); }
+function limparPend(){ if(!S.pend) return; S.pend = null; S.tela==='item' ? atualizar() : renderToast(); }
+function confirmar(){
+  const a = S.pend.acao; S.pend = null;
+  a.tipo==='op' ? aprovar(a.op) : reprovar();
+}
+function inserirNaObs(texto){
+  const o = obsEl();
+  limparPend();
+  o.focus();
+  const fim = o.value.length;
+  o.setSelectionRange(fim, fim);
+  if(!texto) return;
+  let ok = false;
+  try{ ok = document.execCommand('insertText', false, texto); }catch(_){}
+  if(!ok){ o.setRangeText(texto, fim, fim, 'end'); o.dispatchEvent(new Event('input',{bubbles:true})); }
+}
+
+document.addEventListener('keydown', e=>{
+  if($('#info').open) return;
+  if(e.isComposing || e.keyCode===229) return;
+  if(editavel(e.target)) return;                          // dentro da observação: edição normal
+  const k = e.key;
+
+  if(S.tela!=='item'){
+    if(k==='ArrowLeft' && !e.metaKey && !e.ctrlKey && !e.altKey){ e.preventDefault(); ir(S.i); }
+    return;
+  }
+  if(e.metaKey || e.ctrlKey){ limparPend(); return; }     // atalhos do sistema seguem normais
+  if(MODIF.has(k) || k==='Dead') return;                  // acento: espera o caractere composto
+
+  if(k==='Enter'){
+    if(e.repeat){ e.preventDefault(); return; }            // Enter mantido não responde a próxima
+    if(S.pend){ e.preventDefault(); confirmar(); }
+    return;                                                 // sem ação sugerida: aciona o botão focado
+  }
+  if(k==='Escape'){ if(S.pend){ e.preventDefault(); limparPend(); } return; }
+  if((k==='ArrowLeft' || k==='ArrowRight') && !e.altKey && !e.shiftKey){
+    e.preventDefault(); limparPend();
+    if(k==='ArrowLeft') ir(S.i-1); else (S.i===D.length-1 ? abrirResumo() : ir(S.i+1));
+    return;
+  }
+  if(imprimivel(k)){
+    if(S.pend){ e.preventDefault(); inserirNaObs(S.pend.k + k); return; }
+    if(k===' ') return;                                     // Espaço aciona o botão focado
+    if(k==='?'){ e.preventDefault(); abrirInfo(); return; } // ajuda
+    if(e.repeat){ e.preventDefault(); return; }
+    const a = atalho(k);
+    if(a){ e.preventDefault(); setPend(k, a); return; }
+    e.preventDefault(); inserirNaObs(k); return;
+  }
+  limparPend();                                             // Tab, Backspace etc.
+});
+
+document.addEventListener('paste', e=>{
+  if(S.tela!=='item' || $('#info').open || editavel(e.target)) return;
+  const t = e.clipboardData?.getData('text') || '';
+  if(!t) return;
+  e.preventDefault();
+  inserirNaObs((S.pend ? S.pend.k : '') + t);
+});
+document.addEventListener('pointerdown', ()=>{ if(S.pend) limparPend(); }, true);
+
+/* ------------------------------------------------------------------
+   Demonstrações: ?demo=digitar  ou  ?demo=revisar
+------------------------------------------------------------------- */
+const espera = ms => new Promise(r=>setTimeout(r,ms));
+async function tecla(k, pausa=260){
+  const el = document.activeElement;
+  if(el === obsEl() && k!=='Enter') document.execCommand('insertText', false, k);
+  else (el && el!==document.documentElement ? el : document.body).dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true}));
+  await espera(pausa);
+}
+async function demoDigitar(){
+  ir(0);
+  for(const w of ['sabe','sim','não','newsletter']){
+    const o = obsEl(); o.value=''; o.dispatchEvent(new Event('input',{bubbles:true}));
+    $('#pergunta').focus();
+    await espera(900);
+    const cs = [...w];
+    await tecla(cs[0], 1800);
+    for(const c of cs.slice(1)) await tecla(c);
+    await espera(1400);
+  }
+  const o = obsEl(); o.value=''; o.dispatchEvent(new Event('input',{bubbles:true}));
+}
+async function demoRevisar(){
+  S.resp['CON-01'] = {tipo:'aprovada', op:2, em:'28/11/2026 09:12'};
+  ir(0);
+  await espera(1800);
+  $('#pergunta').focus();
+  await tecla('1', 1600);
+  await tecla('Enter', 1800);
+  ir(0);
+  await espera(2200);
+  ir(4);
+  await espera(1600);
+  obsEl().focus(); obsEl().setSelectionRange(obsEl().value.length, obsEl().value.length);
+  for(const c of ' Depois disso, aprovo a 1.') await tecla(c, 45);
+  await espera(1200);
+  ir(5);
+  await espera(900);
+  ir(4);
+  await espera(1600);
+  abrirResumo();
+}
+
+/* ------------------------------------------------------------------ */
+const p = new URLSearchParams(location.search);
+const ini = parseInt(p.get('d'),10);
+ir(Number.isFinite(ini) ? Math.min(Math.max(ini-1,0),D.length-1) : 0);
+if(p.get('demo')==='digitar') demoDigitar();
+if(p.get('demo')==='revisar') demoRevisar();
+</script>
+</body>
+</html>

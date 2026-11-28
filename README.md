@@ -13,6 +13,9 @@ AGENTS.md
 docs/
   CONTEXT.md
   ADR.md
+  builderflow/
+    decisoes.md
+    painel-decisoes.html
 .agents/
   skills/
     builderflow/
